@@ -1,9 +1,9 @@
-abi <abi/4.0>,
+abi <abi/5.0>,
 include <tunables/global>
 
-profile chrome /home/codex/.local/bin/uchromium/152/chrome flags=(unconfined) {
+profile codex-uchromium /home/codex/.local/bin/uchromium/152/chrome flags=(unconfined) {
   userns,
+  @{exec_path} mr,
 
-  # Site-specific additions and overrides. See local/README for details.
-  include if exists <local/chrome>
+  include if exists <local/codex-uchromium>
 }
