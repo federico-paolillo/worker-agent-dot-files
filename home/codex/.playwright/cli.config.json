@@ -4,7 +4,7 @@
     "isolated": true,
     "launchOptions": {
       "headless": true,
-      "executablePath": "/home/codex/.local/bin/uchromium/152/chrome"
+      "executablePath": "/usr/bin/ungoogled-chromium"
     },
     "contextOptions": {
       "viewport": {

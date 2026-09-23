@@ -21,16 +21,12 @@ sudo apt install jq unattended-upgrades
 sudo systemctl enable --now apt-daily.timer apt-daily-upgrade.timer
 ```
 
-Stage the Ungoogled Chromium bundle at `~/.local/bin/uchromium/152` using the
-URL and checksum in `home/codex/.local/bin/uchromium/152/version` before using
-its Playwright configuration.
-
 ## Install
 
 Run the installer from any directory:
 
 ```bash
-/path/to/vps-hardening/install.sh
+/path/to/repository/install.sh
 ```
 
 As the `codex` user, add this line to the existing `~/.bashrc`; the installer
@@ -64,11 +60,13 @@ uv python install <version>
 uv python pin <version>
 ```
 
+Mise-en-place does not (and should not) manage Python directly. Mise-en-place
+just manages `uv`.
+
 ## SSH activation
 
 Before manually reloading SSH, ensure TCP/65022 is open in every host, provider,
-and network firewall. Keep the current SSH port and session available until a
-second session has connected successfully on port 65022.
+and network firewall.
 
 Validate and reload only after the overlay is installed:
 
@@ -77,34 +75,30 @@ sudo sshd -t
 sudo systemctl reload ssh
 ```
 
+Keep the current SSH port and session available until a second session has
+connected successfully on port 65022 or you _will be locked out_.
+
 ## Chromium
 
-Chromium requires the following dependencies. Install them using `apt`
-
-- libatk1.0-0t64
-- libatk-bridge2.0-0t64
-- libcups2t64
-- libasound2t64
-- libgbm1
-- libcairo2
-- libpango-1.0-0
-- libxcomposite1
-- libxdamage1
-- libxfixes3
-- libxrandr2
-
-Review how to configure a proper AppArmor profile for Chromium
-[on the official website](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md).
-
-The installer copies the Chromium AppArmor profile but does not activate it.
-Validate and reload AppArmor after installation:
+Install Ungoogled Chromium via the official PPA
 
 ```bash
-sudo aa-load --dryrun /etc/apparmor.d/chrome-dev-builds
-sudo service apparmor reload
+sudo add-apt-repository ppa:xtradeb/apps
+sudo apt update
+sudo apt install ungoogled-chromium ungoogled-chromium-sandbox
 ```
 
-The Chromium executable is under the `codex` user's writable home directory.
-Code running as `codex` can replace that executable and obtain the profile's
-user-namespace exception. Treat this profile as a compatibility exception, not
-as a security boundary against the `codex` account.
+See
+[the official documentation](https://github.com/ungoogled-software/ungoogled-chromium#automated-or-maintained-builds)
+for additional guidance.
+
+## Docker
+
+Install Docker and rootless Docker by following
+[the official documentation](https://docs.docker.com/engine/security/rootless/).
+
+## Git Credential Manager
+
+The credential store of choice is GPG. Follow
+[the official documentation](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/credstores.md#gpgpass-compatible-files)
+to configure GPG properly.
