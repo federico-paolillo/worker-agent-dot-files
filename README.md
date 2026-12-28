@@ -36,13 +36,16 @@ does not manage that file:
 [ -f "$HOME/.codexrc" ] && . "$HOME/.codexrc"
 ```
 
-As the `codex` user, install Mise, Codex, and Herdr from the home directory
-without `sudo`:
+As the `codex` user, install Mise, Codex, Herdr, Claude Code, and OpenCode from
+the home directory without `sudo`:
 
 ```bash
 cd ~
 ./tools.sh
 ```
+
+Run `./tools.sh` again at any time to update these tools to their latest
+releases.
 
 Start a new Bash shell, then install the configured tools with Mise:
 
@@ -77,6 +80,42 @@ sudo systemctl reload ssh
 
 Keep the current SSH port and session available until a second session has
 connected successfully on port 65022 or you _will be locked out_.
+
+## Paperclip
+
+The overlay installs the [Paperclip](https://docs.paperclip.ing/) control
+plane as the `paperclip` systemd unit. It runs as `codex` from
+`/home/codex/.paperclip`, with the Node.js and pnpm versions from the global
+Mise config.
+
+After `mise install`, onboard Paperclip once as the `codex` user:
+
+```bash
+cd ~/.paperclip
+npx paperclipai@2026.1221.0 onboard
+```
+
+The Grafana Cloud OTLP token is not stored in this repository. Add it by hand
+to `~/.paperclip/paperclip.env`:
+
+```bash
+OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <base64 instance-id:token>"
+```
+
+`install.sh` installs `paperclip.env` only when it does not exist yet, so a
+re-run never overwrites the token. Changes to the repository's
+`paperclip.env` must then be merged into the host's copy by hand.
+
+Enable and start the service, then follow its logs:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now paperclip
+journalctl -u paperclip -f
+```
+
+Paperclip listens on `127.0.0.1:44444` with `TRUST_PROXY=1`. The reverse proxy
+that serves the public hostname is not part of this overlay.
 
 ## Chromium
 

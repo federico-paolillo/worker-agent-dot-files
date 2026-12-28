@@ -1,0 +1,19 @@
+[Unit]
+Description=Paperclip Control Plane
+After=network.target
+
+[Service]
+Type=simple
+User=codex
+Group=codex
+WorkingDirectory=/home/codex/.paperclip
+EnvironmentFile=/home/codex/.paperclip/paperclip.env
+ExecStart=/home/codex/.paperclip/start.sh
+KillMode=mixed
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
