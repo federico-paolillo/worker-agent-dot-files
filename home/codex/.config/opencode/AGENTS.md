@@ -9,8 +9,9 @@
 - Rootless Docker is available and user sessions linger through systemd.
 - This host is Internet-facing. Never change firewall rules. Bind published
   Docker and Docker Compose ports to `127.0.0.1` only.
-- Manage project runtimes and supported CLI versions through Mise, except Codex,
-  which is installed with its official standalone installer.
+- Manage project runtimes and supported CLI versions through Mise, except
+  OpenCode, Claude Code, and Herdr, which `~/tools.sh` installs with their
+  official standalone installers.
 - Prefer established language and framework idioms over custom solutions.
 - Worker branches used hyphenated names like
   `codex/review-remediations-tooling-runtime` because Git cannot have both
@@ -53,10 +54,7 @@ For version-specific docs, use `/org/project/version` from the `library` output
 
 If a command fails with a quota error, inform the user and suggest `ctx7 login`
 or setting `CONTEXT7_API_KEY` for higher limits. Do not silently fall back to
-training data. Run Context7 CLI requests outside Codex's default sandbox. If a
-Context7 CLI command fails with DNS or network errors such as ENOTFOUND, host
-resolution failures, or fetch failed, rerun it outside the sandbox instead of
-retrying inside the sandbox.
+training data.
 
 ## Herdr
 

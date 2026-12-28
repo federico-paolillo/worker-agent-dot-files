@@ -36,8 +36,9 @@ does not manage that file:
 [ -f "$HOME/.codexrc" ] && . "$HOME/.codexrc"
 ```
 
-As the `codex` user, install Mise, Codex, Herdr, Claude Code, and OpenCode from
-the home directory without `sudo`:
+As the `codex` user, install Mise, Herdr, Claude Code, and OpenCode from the
+home directory without `sudo`. The script also installs Herdr's OpenCode and
+Claude Code integrations, so Herdr can tell when an agent is idle or blocked:
 
 ```bash
 cd ~
@@ -53,6 +54,39 @@ Start a new Bash shell, then install the configured tools with Mise:
 mise install
 mise current
 ```
+
+## Coding agents
+
+OpenCode is the primary agent. Its configuration lives in
+`~/.config/opencode`: `opencode.json`, the global `AGENTS.md`, and the skills.
+
+Claude Code shares the same instructions and skills: `~/.claude/CLAUDE.md`
+imports `~/.config/opencode/AGENTS.md`, and each entry in `~/.claude/skills` is
+a symlink to the matching OpenCode skill. `.codexrc` sets
+`OPENCODE_DISABLE_CLAUDE_CODE=1` so OpenCode does not load the skills twice.
+`~/.claude/settings.json` defaults Claude Code to the latest Sonnet.
+
+Both agents run without permission prompts and with their auto-updaters off;
+re-run `./tools.sh` to update them.
+
+The `imagen` skill needs its executable, which is not kept in this repository.
+Copy the Linux build in by hand as the `codex` user:
+
+```bash
+install -m 0755 /path/to/imagen ~/.config/opencode/skills/imagen/scripts/imagen
+```
+
+### Migrating from Codex
+
+OpenCode also discovers skills in `~/.agents/skills`, so remove the copies the
+previous overlay installed, along with Codex itself:
+
+```bash
+rm -rf ~/.agents ~/.codex ~/.local/bin/codex
+```
+
+If an entry in `~/.claude/skills` is a real directory rather than a symlink,
+`install.sh` stops; move it aside and re-run.
 
 ## Python
 

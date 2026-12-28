@@ -8,7 +8,11 @@ require_herdr
 require_jq
 require_workspace
 
-(( $# == 1 || $# == 2 )) || die "usage: ${0##*/} <agent-name> [prompt]"
+(( $# == 2 || $# == 3 )) || die "usage: ${0##*/} <opencode|claude> <agent-name> [prompt]"
+
+agent_kind="$1"
+[[ "$agent_kind" == opencode || "$agent_kind" == claude ]] || die "agent kind must be opencode or claude"
+shift
 
 agent_name="$1"
 [[ "$agent_name" =~ ^[a-z][a-z0-9_-]{0,31}$ ]] || die "agent name must match [a-z][a-z0-9_-]{0,31}"
@@ -22,7 +26,7 @@ report_retained_tab() {
     '{error:"agent setup failed; tab retained", agent:$agent, tab_id:$tab_id, pane_id:$pane_id}' >&2
 }
 
-if ! herdr agent start "$agent_name" --kind codex --pane "$pane_id" >/dev/null; then
+if ! herdr agent start "$agent_name" --kind "$agent_kind" --pane "$pane_id" >/dev/null; then
   report_retained_tab
   exit 1
 fi
