@@ -78,6 +78,7 @@ for skill in clean-architecture go herdr herdr-coordinator imagen playwright-cli
   sudo -u codex ln -sfn -- "$OPENCODE_DST/skills/$skill" "$link"
 done
 
+sudo install -o codex -g codex -m 0644 -- "$REPO_ROOT/home/codex/.codexenv" /home/codex/.codexenv
 sudo install -o codex -g codex -m 0644 -- "$REPO_ROOT/home/codex/.codexrc" /home/codex/.codexrc
 sudo install -o codex -g codex -m 0644 -t /home/codex/.config/mise -- "$REPO_ROOT/home/codex/.config/mise/"*
 sudo install -o codex -g codex -m 0644 -t /home/codex/.playwright -- "$REPO_ROOT/home/codex/.playwright/"*

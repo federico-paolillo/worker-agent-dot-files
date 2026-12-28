@@ -56,6 +56,13 @@ If a command fails with a quota error, inform the user and suggest `ctx7 login`
 or setting `CONTEXT7_API_KEY` for higher limits. Do not silently fall back to
 training data.
 
+## GitHub
+
+Use `gh` for GitHub operations; it is also Git's credential helper. It is
+logged in with a narrowly scoped token, so some operations will be refused.
+When that happens, report it to the user instead of looking for other
+credentials.
+
 ## Herdr
 
 Use Herdr only when the user explicitly requests it. Check `HERDR_ENV=1`, then

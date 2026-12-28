@@ -14,18 +14,26 @@
 
 set -euo pipefail
 
+log() { printf 'start.sh: %s\n' "$*" >&2; }
+
+# Load the environment interactive shells use, so the agents Paperclip starts
+# find Claude Code, OpenCode, gh and the mise tools on PATH.
+if [[ ! -f "$HOME/.codexenv" ]]; then
+  log "$HOME/.codexenv not found; run install.sh."
+  exit 1
+fi
+. "$HOME/.codexenv"
+
 # The managed install's command; `paperclipai install` decides the version.
 PAPERCLIP_BIN="${PAPERCLIP_BIN:-$HOME/.local/bin/paperclipai}"
 PAPERCLIP_HOME="${PAPERCLIP_HOME:-$HOME/.paperclip}"
 PAPERCLIP_INSTANCE_ID="${PAPERCLIP_INSTANCE_ID:-default}"
 
-log() { printf 'start.sh: %s\n' "$*" >&2; }
-
 # Run from the script's directory, which is Paperclip's working directory.
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# systemd starts us without a login shell, so mise is usually not on PATH.
+# .codexenv puts ~/.local/bin on PATH; the other locations are fallbacks.
 find_mise() {
   local candidate
   for candidate in \

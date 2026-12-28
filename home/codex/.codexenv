@@ -1,0 +1,15 @@
+# Environment shared by interactive shells (via .codexrc) and the Paperclip
+# service (via .paperclip/start.sh), so agents started by either see the same
+# commands and settings. Keep it to plain exports: no prompts, no output.
+
+# ~/.local/bin holds mise, Herdr, Claude Code, OpenCode and gh. The mise shims
+# resolve each project's own mise.toml versions where `mise activate` is not
+# running, such as under systemd.
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
+export DOCKER_HOST="unix:///run/user/$UID/docker.sock"
+export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+
+# ~/.claude/skills links to the OpenCode skills for Claude Code. Keep OpenCode
+# from loading them a second time through those links.
+export OPENCODE_DISABLE_CLAUDE_CODE=1
