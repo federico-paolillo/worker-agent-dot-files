@@ -122,11 +122,26 @@ plane as the `paperclip` systemd unit. It runs as `codex` from
 `/home/codex/.paperclip`, with the Node.js and pnpm versions from the global
 Mise config.
 
-After `mise install`, onboard Paperclip once as the `codex` user:
+After `mise install`, install the Paperclip CLI and onboard once as the `codex`
+user:
 
 ```bash
 cd ~/.paperclip
-npx paperclipai@2026.1221.0 onboard
+npx paperclipai@2026.1221.0 install --version 2026.1221.0
+paperclipai onboard
+```
+
+The installer links the CLI at `~/.local/bin/paperclipai`, which `start.sh`
+runs. Decline its offer to edit your shell rc: `.codexrc` already puts
+`~/.local/bin` on `PATH`. Decline onboarding's offer to install a background
+service too: the `paperclip` systemd unit below runs Paperclip.
+
+To upgrade, install the new release as the `codex` user and restart the
+service. The version is pinned here, not in `start.sh`:
+
+```bash
+paperclipai install --version <version>
+sudo systemctl restart paperclip
 ```
 
 The Grafana Cloud OTLP token is not stored in this repository. Add it by hand

@@ -7,14 +7,15 @@
 #
 # Assumptions:
 #   - The mise tools are already installed (`mise install`).
-#   - Paperclip has already been installed and onboarded, so the instance
-#     config exists under $PAPERCLIP_HOME/instances/<id>/.
+#   - Paperclip has been installed with `paperclipai install --version <v>`,
+#     which links the CLI at ~/.local/bin/paperclipai.
+#   - Paperclip has been onboarded, so the instance config exists under
+#     $PAPERCLIP_HOME/instances/<id>/.
 
 set -euo pipefail
 
-# Paperclip release to run. Override by setting PAPERCLIP_VERSION in paperclip.env.
-PAPERCLIP_VERSION="${PAPERCLIP_VERSION:-2026.1221.0}"
-
+# The managed install's command; `paperclipai install` decides the version.
+PAPERCLIP_BIN="${PAPERCLIP_BIN:-$HOME/.local/bin/paperclipai}"
 PAPERCLIP_HOME="${PAPERCLIP_HOME:-$HOME/.paperclip}"
 PAPERCLIP_INSTANCE_ID="${PAPERCLIP_INSTANCE_ID:-default}"
 
@@ -45,14 +46,20 @@ if ! MISE="$(find_mise)"; then
   exit 1
 fi
 
-CONFIG_FILE="$PAPERCLIP_HOME/instances/$PAPERCLIP_INSTANCE_ID/config.json"
-if [[ ! -f "$CONFIG_FILE" ]]; then
-  log "Paperclip instance config not found at $CONFIG_FILE."
-  log "Run onboarding first, as user $(id -un): npx paperclipai onboard"
+if [[ ! -x "$PAPERCLIP_BIN" ]]; then
+  log "Paperclip CLI not found at $PAPERCLIP_BIN."
+  log "Install it first, as user $(id -un) from ~/.paperclip: npx paperclipai@<version> install --version <version>"
   exit 1
 fi
 
-log "Starting paperclipai@$PAPERCLIP_VERSION (instance '$PAPERCLIP_INSTANCE_ID', home $PAPERCLIP_HOME) with $MISE"
+CONFIG_FILE="$PAPERCLIP_HOME/instances/$PAPERCLIP_INSTANCE_ID/config.json"
+if [[ ! -f "$CONFIG_FILE" ]]; then
+  log "Paperclip instance config not found at $CONFIG_FILE."
+  log "Run onboarding first, as user $(id -un): paperclipai onboard"
+  exit 1
+fi
+
+log "Starting $PAPERCLIP_BIN (instance '$PAPERCLIP_INSTANCE_ID', home $PAPERCLIP_HOME) with $MISE"
 
 # exec makes node the unit's main process, so it receives systemd's signals.
-exec "$MISE" exec -- npx --yes "paperclipai@${PAPERCLIP_VERSION}" run "$@"
+exec "$MISE" exec -- "$PAPERCLIP_BIN" run "$@"
