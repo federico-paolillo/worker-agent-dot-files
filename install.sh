@@ -16,7 +16,6 @@ sudo install -d -o root -g root -m 0755 -- /etc/systemd/system
 
 sudo install -o root -g root -m 0644 -t /etc/apt/apt.conf.d -- "$REPO_ROOT/etc/apt/apt.conf.d/"*
 sudo install -o root -g root -m 0644 -t /etc/ssh/sshd_config.d -- "$REPO_ROOT/etc/ssh/sshd_config.d/"*
-sudo install -o root -g root -m 0644 -- "$REPO_ROOT/etc/systemd/system/paperclip.service" /etc/systemd/system/paperclip.service
 
 sudo install -d -o codex -g codex -m 0755 -- /home/codex
 sudo install -d -o codex -g codex -m 0755 -- /home/codex/.claude
@@ -39,7 +38,6 @@ sudo install -d -o codex -g codex -m 0755 -- /home/codex/.config/opencode/skills
 sudo install -d -o codex -g codex -m 0755 -- /home/codex/.config/opencode/skills/ui-smells
 sudo install -d -o codex -g codex -m 0755 -- /home/codex/.local
 sudo install -d -o codex -g codex -m 0755 -- /home/codex/.local/bin
-sudo install -d -o codex -g codex -m 0700 -- /home/codex/.paperclip
 sudo install -d -o codex -g codex -m 0755 -- /home/codex/.playwright
 sudo install -d -o codex -g codex -m 0700 -- /home/codex/.ssh
 
@@ -82,6 +80,4 @@ sudo install -o codex -g codex -m 0644 -- "$REPO_ROOT/home/codex/.codexenv" /hom
 sudo install -o codex -g codex -m 0644 -- "$REPO_ROOT/home/codex/.codexrc" /home/codex/.codexrc
 sudo install -o codex -g codex -m 0644 -t /home/codex/.config/mise -- "$REPO_ROOT/home/codex/.config/mise/"*
 sudo install -o codex -g codex -m 0644 -t /home/codex/.playwright -- "$REPO_ROOT/home/codex/.playwright/"*
-sudo install -o codex -g codex -m 0755 -- "$REPO_ROOT/home/codex/.paperclip/start.sh" /home/codex/.paperclip/start.sh
-sudo install -o codex -g codex -m 0600 -- "$REPO_ROOT/home/codex/.paperclip/paperclip.env" /home/codex/.paperclip/paperclip.env
 sudo install -o codex -g codex -m 0600 -- "$REPO_ROOT/home/codex/.ssh/authorized_keys" /home/codex/.ssh/authorized_keys

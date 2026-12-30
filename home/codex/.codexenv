@@ -1,7 +1,3 @@
-# Environment shared by interactive shells (via .codexrc) and the Paperclip
-# service (via .paperclip/start.sh), so agents started by either see the same
-# commands and settings. Keep it to plain exports: no prompts, no output.
-
 # ~/.local/bin holds mise, Herdr, Claude Code, OpenCode and gh. The mise shims
 # resolve each project's own mise.toml versions where `mise activate` is not
 # running, such as under systemd.

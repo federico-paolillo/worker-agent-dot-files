@@ -37,8 +37,8 @@ does not manage that file:
 ```
 
 `.codexrc` loads `~/.codexenv`, which holds the environment (`PATH`,
-`DOCKER_HOST`, and the rest) shared by interactive shells and the Paperclip
-service, then activates Mise. Put exports that agents need in `.codexenv`.
+`DOCKER_HOST`, and the rest) shared by interactive shells then activates
+Mise. Put exports that agents need in `.codexenv`.
 
 As the `codex` user, install Mise, Herdr, Claude Code, OpenCode, and the GitHub
 CLI from the home directory without `sudo`. The script also installs Herdr's OpenCode and
@@ -118,102 +118,6 @@ sudo systemctl reload ssh
 
 Keep the current SSH port and session available until a second session has
 connected successfully on port 65022 or you _will be locked out_.
-
-## Paperclip
-
-The overlay installs the [Paperclip](https://docs.paperclip.ing/) control
-plane as the `paperclip` systemd unit. It runs as `codex` from
-`/home/codex/.paperclip`, with the Node.js and pnpm versions from the global
-Mise config.
-
-### PostgreSQL
-
-In authenticated + public mode, Paperclip needs a real PostgreSQL database
-instead of its embedded one. Run it as a Rootless Docker container owned by
-`codex`. It is published on `127.0.0.1` only, and it restarts with the user's
-Docker daemon unless it was stopped by hand. Create it once, before
-onboarding, with a random user and password:
-
-```bash
-PG_USER="pc_$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 12)"
-PG_PASSWORD="$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)"
-
-POSTGRES_USER="$PG_USER" POSTGRES_PASSWORD="$PG_PASSWORD" \
-docker run -d \
-  --name paperclip-postgres \
-  --restart unless-stopped \
-  -e POSTGRES_USER -e POSTGRES_PASSWORD \
-  -e POSTGRES_DB=paperclip \
-  -p 127.0.0.1:5432:5432 \
-  -v paperclip-postgres:/var/lib/postgresql/data \
-  postgres:17
-
-unset PG_USER PG_PASSWORD
-```
-
-`-e NAME` without a value passes the variable through, so the password never
-appears on the `docker` command line. The container keeps the credentials, so
-`DATABASE_URL` can always be rebuilt from it:
-
-```bash
-url="$(docker exec paperclip-postgres sh -c 'printf "postgres://%s:%s@127.0.0.1:5432/%s" "$POSTGRES_USER" "$POSTGRES_PASSWORD" "$POSTGRES_DB"')"
-sed -i "s|^DATABASE_URL=.*|DATABASE_URL=$url|" ~/.paperclip/paperclip.env
-```
-
-The volume is mounted at `/var/lib/postgresql/data`, as `postgres:17` expects.
-Images 18 and newer expect `/var/lib/postgresql` instead. Check the container
-with `docker exec paperclip-postgres pg_isready -d paperclip`.
-
-### Install and onboard
-
-After `mise install`, install the Paperclip CLI and onboard once as the `codex`
-user:
-
-```bash
-cd ~/.paperclip
-npx paperclipai@2026.1221.0 install --version 2026.1221.0
-paperclipai onboard
-```
-
-The installer links the CLI at `~/.local/bin/paperclipai`, which `start.sh`
-runs. Decline its offer to edit your shell rc: `.codexenv` already puts
-`~/.local/bin` on `PATH`. Decline onboarding's offer to install a background
-service too: the `paperclip` systemd unit below runs Paperclip.
-
-To upgrade, install the new release as the `codex` user and restart the
-service. The version is pinned here, not in `start.sh`:
-
-```bash
-paperclipai install --version <version>
-sudo systemctl restart paperclip
-```
-
-### Secrets
-
-Neither the Grafana Cloud OTLP token nor the database URL is stored in this
-repository. Add both by hand to `~/.paperclip/paperclip.env`:
-
-```bash
-OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <base64 instance-id:token>"
-DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5432/paperclip
-```
-
-`install.sh` overwrites `paperclip.env` on every run, which empties both
-values. After each run, set them again: rebuild `DATABASE_URL` from the
-container with the command above, and paste the token back in.
-
-### Service
-
-Enable and start the service, then follow its logs:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now paperclip
-journalctl -u paperclip -f
-```
-
-Paperclip listens on `127.0.0.1:44444` with `TRUST_PROXY=1`. The reverse proxy
-that serves the public hostname is not part of this overlay.
 
 ## Chromium
 
